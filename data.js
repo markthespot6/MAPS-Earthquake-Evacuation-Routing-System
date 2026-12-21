@@ -172,7 +172,7 @@ const ROADS = [
         hazard: 1
     },
     {
-        from: "mlr road",
+        from: "landmark6",
         to: "center3",
         distance: 125,
         hazard: 2
