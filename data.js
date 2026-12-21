@@ -84,20 +84,6 @@ const LANDMARKS = [
         lng: 121.07713987552938,
         verified: false
     },
-    {
-        id: "landmark11",
-        name: "dialysis center",
-        lat: 14.770325,
-        lng: 121.07776389,
-        verified: false
-    },
-    {
-        id: "landmark111",
-        name: "De Ocampo Eatery",
-        lat: 14.77013333,
-        lng: 121.07778611,
-        verified: false 
-    },
 ];
 
 // ==========================================
