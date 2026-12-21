@@ -16,7 +16,7 @@ const SCHOOL = {
 const LANDMARKS = [
     {
         id: "mlr road",
-        name: "Malaria Road",
+        name: "Malaria Road 1",
         lat: 14.770408,
         lng: 121.077255,
         verified: false
