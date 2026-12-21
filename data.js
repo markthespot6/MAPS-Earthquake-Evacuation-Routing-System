@@ -30,7 +30,7 @@ const LANDMARKS = [
     },
     {
         id: "canteen",
-        name: "Landmark 3 - Verify Location",
+        name: "Landmark 3",
         lat: 14.769050,
         lng: 121.076350,
         verified: false
