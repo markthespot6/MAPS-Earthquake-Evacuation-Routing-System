@@ -6,7 +6,7 @@
 const SCHOOL = {
     lat: 14.769397,
     lng: 121.076768,
-    name: "MLQs"
+    name: "MLQHS"
 };
 
 // ==========================================
@@ -16,7 +16,7 @@ const SCHOOL = {
 const LANDMARKS = [
     {
         id: "mlr road",
-        name: "Malaria Road 1",
+        name: "Malaria Road",
         lat: 14.770408,
         lng: 121.077255,
         verified: false
@@ -30,7 +30,7 @@ const LANDMARKS = [
     },
     {
         id: "canteen",
-        name: "Landmark 3",
+        name: "Landmark 3 - Verify Location",
         lat: 14.769050,
         lng: 121.076350,
         verified: false
@@ -58,32 +58,32 @@ const LANDMARKS = [
     },
     {
         id: "landmark7",
-        name: "EMILY HOUSE",
-        lat: 14.77398267818099,
-        lng: 121.07714905148424,
+        name: "Landmark 7 - Add Coordinates",
+        lat: null,
+        lng: null,
         verified: false
     },
     {
         id: "landmark8",
-        name: "PROSTAL MEDICAL CLINIC",
-        lat: 14.772462557178027,
-        lng: 121.07799947565354,
+        name: "Landmark 8 - Add Coordinates",
+        lat: null,
+        lng: null,
         verified: false
     },
     {
         id: "landmark9",
-        name: "MARIAS PLACE APARTELLE",
-        lat: 14.772617197622786,
-        lng: 121.07776071620478,
+        name: "Landmark 9 - Add Coordinates",
+        lat: null,
+        lng: null,
         verified: false
     },
     {
         id: "landmark10",
-        name: "Ascoville Health Center",
-        lat: 14.771904195031645,
-        lng: 121.07713987552938,
+        name: "Landmark 10 - Add Coordinates",
+        lat: null,
+        lng: null,
         verified: false
-    },
+    }
 ];
 
 // ==========================================
@@ -158,19 +158,19 @@ const ROADS = [
         hazard: 1
     },
     {
-        from: "landmark6",
-        to: "center3",
+        from: "mlr road",
+        to: "null",
         distance: 125,
         hazard: 2
     },
     {
-        from: "gym",
-        to: "center2",
+        from: "gate",
+        to: "gym",
         distance: 115,
         hazard: 1
     },
     {
-        from: "cantaeen",
+        from: "canteen",
         to: "gym",
         distance: 130,
         hazard: 1
@@ -184,7 +184,7 @@ const ROADS = [
     {
         from: "canteen",
         to: "center",
-        distance: 2201,
+        distance: 220,
         hazard: 4
     },
     {
@@ -193,7 +193,6 @@ const ROADS = [
         distance: 285,
         hazard: 2
     }
-
 ];
 
 // Hazard penalty for Dijkstra
