@@ -107,6 +107,18 @@ button:disabled {
     cursor: not-allowed;
 }
 
+button.location-button {
+    margin-top: 0;
+    background: #16834a;
+}
+
+.location-status {
+    margin-top: 8px;
+    color: #66788a;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 button.reset {
     background: #e9eef4;
     color: #33475b;

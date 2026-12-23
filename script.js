@@ -27,12 +27,20 @@ const centerSelect = document.getElementById("center");
 
 const findButton = document.getElementById("findRoute");
 const resetButton = document.getElementById("resetRoute");
+const locationButton = document.getElementById("useLocation");
 
 const resultElement = document.getElementById("result");
 const routeInfo = document.getElementById("routeInfo");
+const locationStatus = document.getElementById("locationStatus");
 
 const distanceElement = document.getElementById("distance");
 const routePathElement = document.getElementById("routePath");
+const locationLayer = L.layerGroup().addTo(map);
+
+let liveLocation = null;
+let locationWatchId = null;
+
+const CURRENT_LOCATION_ID = "current-location";
 
 // ==========================================
 // LOCATION VALIDATION
@@ -54,7 +62,31 @@ function allNodes() {
 }
 
 function getNode(id) {
+    if (id === CURRENT_LOCATION_ID) {
+        return liveLocation;
+    }
+
     return allNodes().find(item => item.id === id);
+}
+
+function distanceBetween(a, b) {
+    const earthRadius = 6371000;
+    const toRadians = degrees => degrees * Math.PI / 180;
+    const latitudeDelta = toRadians(b.lat - a.lat);
+    const longitudeDelta = toRadians(b.lng - a.lng);
+    const latitudeA = toRadians(a.lat);
+    const latitudeB = toRadians(b.lat);
+
+    const value =
+        Math.sin(latitudeDelta / 2) ** 2 +
+        Math.cos(latitudeA) *
+        Math.cos(latitudeB) *
+        Math.sin(longitudeDelta / 2) ** 2;
+
+    return 2 * earthRadius * Math.atan2(
+        Math.sqrt(value),
+        Math.sqrt(1 - value)
+    );
 }
 
 // ==========================================
@@ -162,7 +194,7 @@ drawMarkers();
 function updateButtonState() {
 
     findButton.disabled = !(
-        landmarkSelect.value &&
+        (liveLocation || landmarkSelect.value) &&
         centerSelect.value
     );
 
@@ -170,7 +202,13 @@ function updateButtonState() {
 
 landmarkSelect.addEventListener(
     "change",
-    updateButtonState
+    function () {
+        if (landmarkSelect.value && liveLocation) {
+            stopLiveLocation();
+            locationStatus.textContent = "Live location stopped. Using the selected landmark.";
+        }
+        updateButtonState();
+    }
 );
 
 centerSelect.addEventListener(
@@ -232,6 +270,22 @@ function buildGraph(hazardAware) {
         });
 
     });
+
+    if (liveLocation) {
+        graph[CURRENT_LOCATION_ID] = [];
+
+        LANDMARKS
+            .filter(hasCoordinates)
+            .forEach(node => {
+                const distance = distanceBetween(liveLocation, node);
+
+                graph[CURRENT_LOCATION_ID].push({
+                    node: node.id,
+                    weight: distance,
+                    distance: distance
+                });
+            });
+    }
 
     return graph;
 }
@@ -375,6 +429,14 @@ function calculateDistance(path) {
 
         if (road) {
             total += Number(road.distance);
+        } else if (
+            path[i] === CURRENT_LOCATION_ID ||
+            path[i + 1] === CURRENT_LOCATION_ID
+        ) {
+            total += distanceBetween(
+                getNode(path[i]),
+                getNode(path[i + 1])
+            );
         }
 
     }
@@ -490,7 +552,9 @@ findButton.addEventListener(
     "click",
     async function () {
 
-        const start = landmarkSelect.value;
+        const start = liveLocation
+            ? CURRENT_LOCATION_ID
+            : landmarkSelect.value;
         const end = centerSelect.value;
 
         if (!start || !end) {
@@ -564,8 +628,17 @@ findButton.addEventListener(
                 ? "Route calculated. Some segments use straight-line fallback because road geometry was unavailable."
                 : "Route calculated using available road geometry.";
 
+            if (liveLocation) {
+                const networkEntry = getNode(result.path[1]);
+                resultElement.textContent =
+                    `Using your live location. The route joins the mapped network near ${networkEntry.name}; the initial connection is approximate. ` +
+                    resultElement.textContent;
+            }
+
             distanceElement.textContent =
-                `Configured network distance: ${distance.toLocaleString()} meters`;
+                liveLocation
+                    ? `Approximate route distance: ${Math.round(distance).toLocaleString()} meters`
+                    : `Configured network distance: ${distance.toLocaleString()} meters`;
 
             routePathElement.textContent =
                 `Route: ${names.join(" → ")}`;
@@ -601,6 +674,115 @@ findButton.addEventListener(
 );
 
 // ==========================================
+// LIVE LOCATION
+// ==========================================
+
+function stopLiveLocation() {
+    if (locationWatchId !== null) {
+        navigator.geolocation.clearWatch(locationWatchId);
+        locationWatchId = null;
+    }
+
+    liveLocation = null;
+    locationLayer.clearLayers();
+    locationButton.textContent = "Use My Live Location";
+
+    if (!routeInfo.hidden) {
+        routeLayer.clearLayers();
+        routeInfo.hidden = true;
+        resultElement.textContent = "Location source changed. Find the route again.";
+    }
+
+    updateButtonState();
+}
+
+function showLocationError(error) {
+    const messages = {
+        1: "Location permission was denied. Allow access in your browser settings or choose a landmark.",
+        2: "Your location is unavailable. Check your device's location settings or choose a landmark.",
+        3: "Getting your location timed out. Try again or choose a landmark."
+    };
+
+    locationStatus.textContent = messages[error.code] ||
+        "Unable to get your location. Choose a landmark instead.";
+}
+
+function updateLiveLocation(position) {
+    liveLocation = {
+        id: CURRENT_LOCATION_ID,
+        name: "Your live location",
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+        accuracy: position.coords.accuracy
+    };
+
+    locationLayer.clearLayers();
+
+    L.marker([liveLocation.lat, liveLocation.lng])
+        .bindPopup("Your live location")
+        .addTo(locationLayer);
+
+    L.circle([liveLocation.lat, liveLocation.lng], {
+        radius: liveLocation.accuracy,
+        color: "#16834a",
+        fillColor: "#20a35a",
+        fillOpacity: 0.12,
+        weight: 1
+    }).addTo(locationLayer);
+
+    locationStatus.textContent =
+        `Live location active (accuracy about ${Math.round(liveLocation.accuracy)} m).`;
+    map.setView([liveLocation.lat, liveLocation.lng], 17);
+
+    if (!routeInfo.hidden) {
+        routeLayer.clearLayers();
+        routeInfo.hidden = true;
+        resultElement.textContent =
+            "Your location changed. Find the route again to use your latest position.";
+    }
+
+    updateButtonState();
+}
+
+locationButton.addEventListener("click", function () {
+    if (locationWatchId !== null) {
+        stopLiveLocation();
+        locationStatus.textContent = "Live location stopped. Choose a landmark or enable live location again.";
+        return;
+    }
+
+    if (!navigator.geolocation) {
+        locationStatus.textContent =
+            "This browser does not support location access. Choose a landmark instead.";
+        return;
+    }
+
+    if (!window.isSecureContext) {
+        locationStatus.textContent =
+            "Location access requires HTTPS (or localhost). Open this site securely or choose a landmark.";
+        return;
+    }
+
+    landmarkSelect.value = "";
+    updateButtonState();
+    locationStatus.textContent = "Waiting for location permission and GPS...";
+    locationButton.textContent = "Stop Live Location";
+
+    locationWatchId = navigator.geolocation.watchPosition(
+        updateLiveLocation,
+        function (error) {
+            showLocationError(error);
+            stopLiveLocation();
+        },
+        {
+            enableHighAccuracy: true,
+            maximumAge: 5000,
+            timeout: 15000
+        }
+    );
+});
+
+// ==========================================
 // RESET ROUTE
 // ==========================================
 
@@ -610,13 +792,14 @@ resetButton.addEventListener(
 
         landmarkSelect.value = "";
         centerSelect.value = "";
+        stopLiveLocation();
 
         routeLayer.clearLayers();
 
         routeInfo.hidden = true;
 
         resultElement.textContent =
-            "Select your nearest landmark.";
+            "Use live location or select a landmark to get started.";
 
         map.setView(
             [SCHOOL.lat, SCHOOL.lng],

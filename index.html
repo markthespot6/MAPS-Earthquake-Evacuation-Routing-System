@@ -22,8 +22,8 @@
 
     <section class="hero">
         <h1>Find Your Evacuation Route</h1>
-        <p>Sel2ect the nearest landmark to find a calculated route
-        to your designated evacuation center.</p>
+        <p>Use your live location or select a landmark to find a route
+        to an evacuation center.</p>
     </section>
 
     <section class="dashboard">
@@ -31,7 +31,15 @@
         <div class="controls">
             <h2>Route Planner</h2>
 
-            <label for="landmark">Select Nearest Landmark (Png Mait na Landmark)</label>
+            <label for="useLocation">Starting Location</label>
+            <button id="useLocation" class="location-button" type="button">
+                Use My Live Location
+            </button>
+            <p id="locationStatus" class="location-status" role="status" aria-live="polite">
+                Your browser will ask permission. Your coordinates go to the routing service only when you find a route.
+            </p>
+
+            <label for="landmark">Or Select a Landmark</label>
             <select id="landmark">
                 <option value="">Choose a landmark</option>
             </select>
@@ -53,7 +61,7 @@
             </button>
 
             <div id="result" class="result">
-                Select your nearest landmark. (Piliin ang pinakamalapit na landmark sa lugar mo)
+                Use live location or select a landmark to get started.
             </div>
 
             <div id="routeInfo" hidden>
