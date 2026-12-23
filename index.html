@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QuakeRoute | Evacuation System</title>
+    <meta name="theme-color" content="#10243a">
+    <link rel="manifest" href="manifest.webmanifest">
 
     <link rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -19,6 +21,8 @@
 </header>
 
 <main class="container">
+
+    <p id="connectionStatus" class="connection-status" role="status" aria-live="polite"></p>
 
     <section class="hero">
         <h1>Find Your Evacuation Route</h1>
@@ -73,6 +77,9 @@
 
         <div class="map-container">
             <div id="map"></div>
+            <p class="map-note">
+                Offline use saves the app and route data on this device. The street map background still needs internet.
+            </p>
         </div>
 
     </section>

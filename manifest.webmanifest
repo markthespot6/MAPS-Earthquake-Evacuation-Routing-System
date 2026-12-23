@@ -1,0 +1,18 @@
+{
+  "name": "QuakeRoute | Earthquake Evacuation System",
+  "short_name": "QuakeRoute",
+  "description": "Evacuation route planner for Barangay 185, Caloocan City.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#10243a",
+  "icons": [
+    {
+      "src": "offline-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -50,6 +50,21 @@ body {
     line-height: 1.6;
 }
 
+.connection-status {
+    margin-bottom: 18px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #e8f4ed;
+    color: #17643b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.connection-status.offline {
+    background: #fff2d9;
+    color: #77520b;
+}
+
 .dashboard {
     display: grid;
     grid-template-columns: 320px 1fr;
@@ -144,6 +159,13 @@ button.reset {
     height: 550px;
     width: 100%;
     border-radius: 8px;
+}
+
+.map-note {
+    margin-top: 10px;
+    color: #66788a;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 @media (max-width: 800px) {

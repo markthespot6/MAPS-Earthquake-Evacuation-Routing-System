@@ -32,6 +32,7 @@ const locationButton = document.getElementById("useLocation");
 const resultElement = document.getElementById("result");
 const routeInfo = document.getElementById("routeInfo");
 const locationStatus = document.getElementById("locationStatus");
+const connectionStatus = document.getElementById("connectionStatus");
 
 const distanceElement = document.getElementById("distance");
 const routePathElement = document.getElementById("routePath");
@@ -450,6 +451,10 @@ function calculateDistance(path) {
 
 async function fetchRoadGeometry(fromId, toId) {
 
+    if (!navigator.onLine) {
+        throw new Error("Road geometry is unavailable offline.");
+    }
+
     const from = getNode(fromId);
     const to = getNode(toId);
 
@@ -624,9 +629,11 @@ findButton.addEventListener(
 
             });
 
-            resultElement.textContent = usedFallback
-                ? "Route calculated. Some segments use straight-line fallback because road geometry was unavailable."
-                : "Route calculated using available road geometry.";
+            resultElement.textContent = !navigator.onLine
+                ? "Offline route calculated from the saved demo network. Route lines are approximate and the street map is unavailable offline."
+                : usedFallback
+                    ? "Route calculated. Some segments use straight-line fallback because road geometry was unavailable."
+                    : "Route calculated using available road geometry.";
 
             if (liveLocation) {
                 const networkEntry = getNode(result.path[1]);
@@ -814,3 +821,25 @@ resetButton.addEventListener(
 // INITIAL BUTTON STATE
 
 updateButtonState();
+
+function updateConnectionStatus() {
+    connectionStatus.textContent = navigator.onLine
+        ? "Online. Open this app once while connected to save it for offline use."
+        : "Offline. GPS and local route calculation are available from saved demo data; the street map needs internet.";
+    connectionStatus.classList.toggle("offline", !navigator.onLine);
+}
+
+window.addEventListener("online", updateConnectionStatus);
+window.addEventListener("offline", updateConnectionStatus);
+updateConnectionStatus();
+
+if ("serviceWorker" in navigator && window.isSecureContext) {
+    navigator.serviceWorker
+        .register("service-worker.js")
+        .catch(error => {
+            console.error("Unable to save QuakeRoute for offline use.", error);
+            connectionStatus.textContent =
+                "Offline app setup failed. Check your connection and reload this page.";
+            connectionStatus.classList.add("offline");
+        });
+}
