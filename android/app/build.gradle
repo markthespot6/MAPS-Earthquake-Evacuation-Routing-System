@@ -1,0 +1,32 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.markthespot6.quakeroute"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.markthespot6.quakeroute"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+}
+
+tasks.register("copyWebAssets", Copy) {
+    from(rootProject.projectDir.parentFile) {
+        include "index.html"
+        include "style.css"
+        include "script.js"
+        include "data.js"
+        include "manifest.webmanifest"
+        include "offline-icon.svg"
+    }
+    into(layout.projectDirectory.dir("src/main/assets/public"))
+}
+
+tasks.named("preBuild").configure {
+    dependsOn("copyWebAssets")
+}

@@ -833,7 +833,14 @@ window.addEventListener("online", updateConnectionStatus);
 window.addEventListener("offline", updateConnectionStatus);
 updateConnectionStatus();
 
-if ("serviceWorker" in navigator && window.isSecureContext) {
+const runningInAndroidApp =
+    location.hostname === "appassets.androidplatform.net";
+
+if (
+    !runningInAndroidApp &&
+    "serviceWorker" in navigator &&
+    window.isSecureContext
+) {
     navigator.serviceWorker
         .register("service-worker.js")
         .catch(error => {
