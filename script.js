@@ -190,7 +190,10 @@ function drawMarkers() {
                 `<strong>${item.name}</strong><br>
                 ${item.verified
                     ? "Location verified (Na-verify ang lokasyon)"
-                    : "Provisional location - verify (Pansamantalang lokasyon - kailangang beripikahin)"}`
+                    : "Provisional location - verify (Pansamantalang lokasyon - kailangang beripikahin)"}
+                ${item.approximateConnection
+                    ? "<br>Approximate route connection (Tinatayang koneksyon ng ruta)"
+                    : ""}`
             )
             .addTo(markerLayer);
 
@@ -302,6 +305,45 @@ function buildGraph(hazardAware) {
         });
 
     });
+
+    LANDMARKS
+        .filter(node => hasCoordinates(node) && node.approximateConnection)
+        .forEach(node => {
+            const connectedNodes = allNodes()
+                .filter(candidate =>
+                    candidate.id !== node.id &&
+                    !candidate.approximateConnection &&
+                    graph[candidate.id] &&
+                    graph[candidate.id].length > 0
+                );
+
+            if (!connectedNodes.length) {
+                return;
+            }
+
+            const nearestNode = connectedNodes.reduce((nearest, candidate) =>
+                distanceBetween(node, candidate) <
+                distanceBetween(node, nearest)
+                    ? candidate
+                    : nearest
+            );
+            const distance = distanceBetween(node, nearestNode);
+            const weight = distance + (hazardAware ? HAZARD_PENALTY : 0);
+
+            graph[node.id].push({
+                node: nearestNode.id,
+                weight,
+                distance,
+                approximate: true
+            });
+
+            graph[nearestNode.id].push({
+                node: node.id,
+                weight,
+                distance,
+                approximate: true
+            });
+        });
 
     if (liveLocation) {
         graph[CURRENT_LOCATION_ID] = [];
@@ -463,7 +505,9 @@ function calculateDistance(path) {
             total += Number(road.distance);
         } else if (
             path[i] === CURRENT_LOCATION_ID ||
-            path[i + 1] === CURRENT_LOCATION_ID
+            path[i + 1] === CURRENT_LOCATION_ID ||
+            getNode(path[i])?.approximateConnection ||
+            getNode(path[i + 1])?.approximateConnection
         ) {
             total += distanceBetween(
                 getNode(path[i]),
@@ -630,6 +674,23 @@ findButton.addEventListener(
             const usedFallback =
                 await drawRoadFollowingRoute(result.path);
 
+            const approximateConnections = result.path
+                .slice(0, -1)
+                .map((nodeId, index) => {
+                    const nextId = result.path[index + 1];
+                    const connection = graph[nodeId].find(
+                        edge => edge.node === nextId
+                    );
+
+                    return connection?.approximate
+                        ? {
+                            from: getNode(nodeId),
+                            to: getNode(nextId)
+                        }
+                        : null;
+                })
+                .filter(Boolean);
+
             const routeCoordinates = result.path
                 .map(getNode)
                 .filter(Boolean)
@@ -671,10 +732,15 @@ findButton.addEventListener(
                 resultElement.textContent =
                     `Using your live location. The route joins the mapped network near ${networkEntry.name}; the initial connection is approximate. (Gamit ang live location mo. Sumasama ang ruta sa nakamapang network malapit sa ${networkEntry.name}; tantiya lamang ang unang koneksyon.) ` +
                     resultElement.textContent;
+            } else if (approximateConnections.length) {
+                const connection = approximateConnections[0];
+                resultElement.textContent =
+                    `The connection from ${connection.from.name} to the existing route network near ${connection.to.name} is estimated. Verify this route before use. (Tantiya ang koneksyon mula ${connection.from.name} papunta sa kasalukuyang road network malapit sa ${connection.to.name}. Beripikahin muna ang ruta bago gamitin.) ` +
+                    resultElement.textContent;
             }
 
             distanceElement.textContent =
-                liveLocation
+                liveLocation || approximateConnections.length
                     ? `Approximate route distance: ${Math.round(distance).toLocaleString()} meters (Tinatayang distansya ng ruta: ${Math.round(distance).toLocaleString()} metro)`
                     : `Configured network distance: ${distance.toLocaleString()} meters (Distansya sa nakatalang network: ${distance.toLocaleString()} metro)`;
 

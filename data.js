@@ -83,6 +83,102 @@ const LANDMARKS = [
         lat: null,
         lng: null,
         verified: false
+    },
+    {
+        id: "GS001",
+        name: "Glaiza's Store (Barangay 185)",
+        lat: 14.769540,
+        lng: 121.079520,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "LS001",
+        name: "Luz Store (Macopa St, Brgy 185)",
+        lat: 14.770250,
+        lng: 121.077360,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "BH001",
+        name: "Bahay ni Harley (Brgy 185)",
+        lat: 14.770930,
+        lng: 121.079210,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "TB001",
+        name: "Tabon Street (approximate midpoint / tinatayang gitna)",
+        lat: 14.769950,
+        lng: 121.075600,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "QH001",
+        name: "Quirino Highway",
+        lat: 14.769400,
+        lng: 121.079400,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "ASCO001",
+        name: "Asco",
+        lat: 14.771800,
+        lng: 121.076300,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "HC001",
+        name: "Ascoville Health Center",
+        lat: 14.771904195031645,
+        lng: 121.07713987552938,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "MP001",
+        name: "3S Marias Place",
+        lat: 14.771739059368633,
+        lng: 121.07735278838112,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "MRH001",
+        name: "MRH SITE 2 BLDG. 2B ASCOVILLE",
+        lat: 14.771625709100466,
+        lng: 121.07730802989869,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "N002",
+        name: "Emily House",
+        lat: 14.77398267818099,
+        lng: 121.07714905148424,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "N003",
+        name: "Prostal Medical Clinic",
+        lat: 14.772462557178027,
+        lng: 121.07799947565354,
+        verified: false,
+        approximateConnection: true
+    },
+    {
+        id: "N004",
+        name: "Marias Place Apartelle",
+        lat: 14.772617197622786,
+        lng: 121.07776071620478,
+        verified: false,
+        approximateConnection: true
     }
 ];
 
