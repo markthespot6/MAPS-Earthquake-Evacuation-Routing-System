@@ -29,6 +29,15 @@ body {
     font-size: 13px;
 }
 
+.theme-toggle {
+    width: auto;
+    margin: 0;
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: transparent;
+    white-space: nowrap;
+}
+
 .container {
     max-width: 1250px;
     margin: auto;
@@ -168,6 +177,71 @@ button.reset {
     line-height: 1.5;
 }
 
+body[data-theme="dark"] {
+    background: #111a24;
+    color: #e5edf5;
+}
+
+body[data-theme="dark"] .navbar {
+    background: #09121c;
+}
+
+body[data-theme="dark"] .hero h1 {
+    color: #e5edf5;
+}
+
+body[data-theme="dark"] .hero p,
+body[data-theme="dark"] .location-status,
+body[data-theme="dark"] .map-note {
+    color: #aab9c9;
+}
+
+body[data-theme="dark"] .controls,
+body[data-theme="dark"] .map-container {
+    background: #1b2836;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+body[data-theme="dark"] select {
+    border-color: #405164;
+    background: #111a24;
+    color: #e5edf5;
+}
+
+body[data-theme="dark"] select option {
+    background: #111a24;
+    color: #e5edf5;
+}
+
+body[data-theme="dark"] button.reset {
+    background: #344457;
+    color: #e5edf5;
+}
+
+body[data-theme="dark"] .result {
+    background: #263647;
+    color: #e5edf5;
+}
+
+body[data-theme="dark"] .connection-status {
+    background: #18372b;
+    color: #a8e0bd;
+}
+
+body[data-theme="dark"] .connection-status.offline {
+    background: #49391a;
+    color: #f1d28d;
+}
+
+body[data-theme="dark"] .leaflet-tile-pane {
+    filter: brightness(0.72) invert(1) hue-rotate(180deg) brightness(0.85);
+}
+
+body[data-theme="dark"] .leaflet-control-attribution {
+    background: rgba(27, 40, 54, 0.85);
+    color: #d3deea;
+}
+
 @media (max-width: 800px) {
     .dashboard {
         grid-template-columns: 1fr;
@@ -179,5 +253,9 @@ button.reset {
 
     .navbar span {
         display: none;
+    }
+
+    .theme-toggle {
+        margin-left: auto;
     }
 }

@@ -28,6 +28,7 @@ const centerSelect = document.getElementById("center");
 const findButton = document.getElementById("findRoute");
 const resetButton = document.getElementById("resetRoute");
 const locationButton = document.getElementById("useLocation");
+const themeToggle = document.getElementById("themeToggle");
 
 const resultElement = document.getElementById("result");
 const routeInfo = document.getElementById("routeInfo");
@@ -42,6 +43,31 @@ let liveLocation = null;
 let locationWatchId = null;
 
 const CURRENT_LOCATION_ID = "current-location";
+
+function applyTheme(theme, persist = false) {
+    const isDark = theme === "dark";
+
+    document.body.dataset.theme = isDark ? "dark" : "light";
+    themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+    themeToggle.setAttribute(
+        "aria-label",
+        `Switch to ${isDark ? "light" : "dark"} mode`
+    );
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+
+    if (persist) {
+        localStorage.setItem("quakeroute-theme", isDark ? "dark" : "light");
+    }
+}
+
+applyTheme(localStorage.getItem("quakeroute-theme") || "light");
+
+themeToggle.addEventListener("click", function () {
+    const nextTheme =
+        document.body.dataset.theme === "dark" ? "light" : "dark";
+
+    applyTheme(nextTheme, true);
+});
 
 // ==========================================
 // LOCATION VALIDATION
