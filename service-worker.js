@@ -1,9 +1,10 @@
-const CACHE_NAME = "quakeroute-shell-v2";
+const CACHE_NAME = "quakeroute-shell-v3";
 const APP_ROOT = new URL("./", self.registration.scope);
 const APP_FILES = [
     "index.html",
     "style.css",
     "data.js",
+    "maps-config.js",
     "script.js",
     "manifest.webmanifest",
     "offline-icon.svg"
@@ -70,6 +71,26 @@ self.addEventListener("fetch", event => {
     if (url.origin === self.location.origin) {
         event.respondWith((async () => {
             const cache = await caches.open(CACHE_NAME);
+
+            if (url.pathname.endsWith("/maps-config.js")) {
+                try {
+                    const response = await fetch(request);
+
+                    if (response.ok) {
+                        await cache.put(request, response.clone());
+                    }
+
+                    return response;
+                } catch (error) {
+                    const cached = await cache.match(request);
+
+                    if (cached) {
+                        return cached;
+                    }
+
+                    throw error;
+                }
+            }
 
             if (request.mode === "navigate") {
                 try {

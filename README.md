@@ -26,6 +26,16 @@ gradle --no-daemon assembleDebug
 The APK is created at
 `android/app/build/outputs/apk/debug/app-debug.apk`.
 
+## Configure Google Maps
+
+Google Maps is optional. Until a key is configured, the website continues to
+use OpenStreetMap. To enable Google Maps, add a Google Maps Platform browser key
+to `maps-config.js`, enable the **Maps JavaScript API**, and enable billing.
+Restrict the key to the website referrer
+`https://markthespot6.github.io/MAPS-Earthquake-Evacuation-Routing-System/*`
+and to the Maps JavaScript API. Browser map keys are visible to site visitors,
+so never use an unrestricted key or share one in chat.
+
 ## Offline and routing limitations
 
 The app package includes the website and local demonstration route data. GPS

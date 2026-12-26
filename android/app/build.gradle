@@ -21,6 +21,7 @@ tasks.register("copyWebAssets", Copy) {
         include "style.css"
         include "script.js"
         include "data.js"
+        include "maps-config.js"
         include "manifest.webmanifest"
         include "offline-icon.svg"
     }
