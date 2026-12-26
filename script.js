@@ -41,6 +41,7 @@ const locationLayer = L.layerGroup().addTo(map);
 
 let liveLocation = null;
 let locationWatchId = null;
+let liveLocationRouteTimer = null;
 
 const CURRENT_LOCATION_ID = "current-location";
 
@@ -243,6 +244,7 @@ landmarkSelect.addEventListener(
                 "Live location stopped. Using the selected landmark. (Itinigil ang live location. Gagamitin ang napiling palatandaan.)";
         }
         updateButtonState();
+        selectNearestCenterAndRoute();
     }
 );
 
@@ -635,9 +637,7 @@ async function drawRoadFollowingRoute(path) {
 // FIND EVACUATION ROUTE
 // ==========================================
 
-findButton.addEventListener(
-    "click",
-    async function () {
+async function calculateRoute() {
 
         const start = liveLocation
             ? CURRENT_LOCATION_ID
@@ -645,7 +645,7 @@ findButton.addEventListener(
         const end = centerSelect.value;
 
         if (!start || !end) {
-            return;
+            return false;
         }
 
         findButton.disabled = true;
@@ -675,7 +675,7 @@ findButton.addEventListener(
                 resultElement.textContent =
                     "No connected route found. Check your road network. (Walang konektadong ruta. Suriin ang datos ng mga kalsada.)";
 
-                return;
+                return false;
             }
 
             const usedFallback =
@@ -775,20 +775,76 @@ findButton.addEventListener(
             resultElement.textContent =
                 "Unable to calculate the route. Check your internet connection. (Hindi makalkula ang ruta. Suriin ang koneksyon mo sa internet.)";
 
+            return false;
+
         } finally {
 
             updateButtonState();
 
         }
 
+        return true;
+}
+
+findButton.addEventListener("click", calculateRoute);
+
+function findNearestCenter(start) {
+    const hazardAware =
+        document.getElementById("hazardMode").checked;
+    const graph = buildGraph(hazardAware);
+    let nearest = null;
+    let nearestCost = Infinity;
+
+    CENTERS
+        .filter(hasCoordinates)
+        .forEach(center => {
+            const result = dijkstra(graph, start, center.id);
+
+            if (result && result.cost < nearestCost) {
+                nearest = center;
+                nearestCost = result.cost;
+            }
+        });
+
+    return nearest;
+}
+
+async function selectNearestCenterAndRoute() {
+    const start = liveLocation
+        ? CURRENT_LOCATION_ID
+        : landmarkSelect.value;
+
+    if (!start) {
+        centerSelect.value = "";
+        updateButtonState();
+        return;
     }
-);
+
+    const nearest = findNearestCenter(start);
+
+    if (!nearest) {
+        centerSelect.value = "";
+        resultElement.textContent =
+            "No evacuation center is reachable from this location. (Walang reachable na sentro ng paglikas mula sa lokasyong ito.)";
+        updateButtonState();
+        return;
+    }
+
+    centerSelect.value = nearest.id;
+    updateButtonState();
+    await calculateRoute();
+}
 
 // ==========================================
 // LIVE LOCATION
 // ==========================================
 
 function stopLiveLocation() {
+    if (liveLocationRouteTimer !== null) {
+        clearTimeout(liveLocationRouteTimer);
+        liveLocationRouteTimer = null;
+    }
+
     if (locationWatchId !== null) {
         navigator.geolocation.clearWatch(locationWatchId);
         locationWatchId = null;
@@ -855,6 +911,15 @@ function updateLiveLocation(position) {
     }
 
     updateButtonState();
+
+    if (liveLocationRouteTimer !== null) {
+        clearTimeout(liveLocationRouteTimer);
+    }
+
+    liveLocationRouteTimer = setTimeout(async () => {
+        liveLocationRouteTimer = null;
+        await selectNearestCenterAndRoute();
+    }, 600);
 }
 
 locationButton.addEventListener("click", function () {
@@ -941,6 +1006,14 @@ function updateConnectionStatus() {
 window.addEventListener("online", updateConnectionStatus);
 window.addEventListener("offline", updateConnectionStatus);
 updateConnectionStatus();
+
+document
+    .getElementById("hazardMode")
+    .addEventListener("change", function () {
+        if (liveLocation || landmarkSelect.value) {
+            selectNearestCenterAndRoute();
+        }
+    });
 
 const runningInAndroidApp =
     location.hostname === "appassets.androidplatform.net";
