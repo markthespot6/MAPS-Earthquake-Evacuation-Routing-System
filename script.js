@@ -3,23 +3,6 @@
 // EARTHQUAKE EVACUATION ROUTING SYSTEM
 // ==========================================
 
-// MAP INITIALIZATION
-
-const map = L.map("map").setView(
-    [SCHOOL.lat, SCHOOL.lng],
-    17
-);
-
-L.tileLayer(
-    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-        attribution: "&copy; OpenStreetMap contributors"
-    }
-).addTo(map);
-
-const routeLayer = L.layerGroup().addTo(map);
-const markerLayer = L.layerGroup().addTo(map);
-
 // HTML ELEMENTS
 
 const landmarkSelect = document.getElementById("landmark");
@@ -36,7 +19,6 @@ const connectionStatus = document.getElementById("connectionStatus");
 
 const distanceElement = document.getElementById("distance");
 const routePathElement = document.getElementById("routePath");
-const locationLayer = L.layerGroup().addTo(map);
 
 let liveLocation = null;
 let locationWatchId = null;
@@ -44,6 +26,51 @@ let liveLocationRouteTimer = null;
 let selectedCenterId = null;
 
 const CURRENT_LOCATION_ID = "current-location";
+
+// Populate landmarks before map initialization so choices remain available
+// if the Leaflet CDN or map tiles cannot be reached.
+landmarkSelect.innerHTML = "";
+landmarkSelect.add(
+    new Option(
+        "Choose a landmark (Pumili ng palatandaan)",
+        ""
+    )
+);
+
+LANDMARKS
+    .filter(item =>
+        item.lat !== null &&
+        item.lng !== null &&
+        Number.isFinite(item.lat) &&
+        Number.isFinite(item.lng)
+    )
+    .forEach(item => {
+        landmarkSelect.add(new Option(item.name, item.id));
+    });
+
+// MAP INITIALIZATION
+
+if (typeof L === "undefined") {
+    locationStatus.textContent =
+        "The map library could not load. Check your internet connection; landmark selection is still available. (Hindi ma-load ang mapa. Suriin ang internet; available pa rin ang pagpili ng palatandaan.)";
+    throw new Error("Leaflet could not be loaded.");
+}
+
+const map = L.map("map").setView(
+    [SCHOOL.lat, SCHOOL.lng],
+    17
+);
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        attribution: "&copy; OpenStreetMap contributors"
+    }
+).addTo(map);
+
+const routeLayer = L.layerGroup().addTo(map);
+const markerLayer = L.layerGroup().addTo(map);
+const locationLayer = L.layerGroup().addTo(map);
 
 function applyTheme(theme, persist = false) {
     const isDark = theme === "dark";
