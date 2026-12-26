@@ -306,57 +306,64 @@ function buildGraph(hazardAware) {
 
     });
 
-    LANDMARKS
-        .filter(node => hasCoordinates(node) && node.approximateConnection)
-        .forEach(node => {
-            const connectedNodes = allNodes()
-                .filter(candidate =>
-                    candidate.id !== node.id &&
-                    !candidate.approximateConnection &&
-                    graph[candidate.id] &&
-                    graph[candidate.id].length > 0
-                );
+    // Add estimated connections for every valid pair that does not already
+    // have a configured road. This makes all landmarks and centers reachable
+    // from both landmark selection and live GPS.
+    const routableNodes = allNodes().filter(hasCoordinates);
 
-            if (!connectedNodes.length) {
-                return;
+    for (let i = 0; i < routableNodes.length; i++) {
+        for (let j = i + 1; j < routableNodes.length; j++) {
+            const from = routableNodes[i];
+            const to = routableNodes[j];
+
+            const alreadyConnected =
+                graph[from.id].some(edge => edge.node === to.id);
+
+            if (alreadyConnected) {
+                continue;
             }
 
-            const nearestNode = connectedNodes.reduce((nearest, candidate) =>
-                distanceBetween(node, candidate) <
-                distanceBetween(node, nearest)
-                    ? candidate
-                    : nearest
-            );
-            const distance = distanceBetween(node, nearestNode);
-            const weight = distance + (hazardAware ? HAZARD_PENALTY : 0);
+            const distance = distanceBetween(from, to);
 
-            graph[node.id].push({
-                node: nearestNode.id,
+            if (!Number.isFinite(distance) || distance <= 0) {
+                continue;
+            }
+
+            const weight =
+                distance + (hazardAware ? HAZARD_PENALTY : 0);
+
+            graph[from.id].push({
+                node: to.id,
                 weight,
                 distance,
                 approximate: true
             });
 
-            graph[nearestNode.id].push({
-                node: node.id,
+            graph[to.id].push({
+                node: from.id,
                 weight,
                 distance,
                 approximate: true
             });
-        });
+        }
+    }
 
     if (liveLocation) {
         graph[CURRENT_LOCATION_ID] = [];
 
-        LANDMARKS
-            .filter(hasCoordinates)
+        routableNodes
             .forEach(node => {
                 const distance = distanceBetween(liveLocation, node);
+
+                if (!Number.isFinite(distance) || distance <= 0) {
+                    return;
+                }
 
                 graph[CURRENT_LOCATION_ID].push({
                     node: node.id,
                     weight: distance,
-                    distance: distance
+                    distance: distance,
+                    approximate: true
                 });
             });
     }

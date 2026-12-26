@@ -1,4 +1,4 @@
-const CACHE_NAME = "quakeroute-shell-v5";
+const CACHE_NAME = "quakeroute-shell-v6";
 const APP_ROOT = new URL("./", self.registration.scope);
 const APP_FILES = [
     "index.html",
