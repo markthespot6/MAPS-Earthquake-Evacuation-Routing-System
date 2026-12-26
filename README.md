@@ -29,12 +29,20 @@ The APK is created at
 ## Configure Google Maps
 
 Google Maps is optional. Until a key is configured, the website continues to
-use OpenStreetMap. To enable Google Maps, add a Google Maps Platform browser key
-to `maps-config.js`, enable the **Maps JavaScript API**, and enable billing.
-Restrict the key to the website referrer
+use OpenStreetMap. To enable Google Maps:
+
+1. Create a Google Maps Platform browser key, enable the **Maps JavaScript API**,
+   and enable billing.
+2. Restrict the key to the website referrer
 `https://markthespot6.github.io/MAPS-Earthquake-Evacuation-Routing-System/*`
-and to the Maps JavaScript API. Browser map keys are visible to site visitors,
-so never use an unrestricted key or share one in chat.
+and to the Maps JavaScript API.
+3. Add a repository Actions secret named `GOOGLE_MAPS_API_KEY` in
+   **Settings → Secrets and variables → Actions**.
+4. Run the **Deploy static content to Pages** workflow again.
+
+The deploy workflow writes the secret into the published client configuration.
+Browser map keys are visible to site visitors even when stored as an Actions
+secret, so never use an unrestricted key or share one in chat.
 
 ## Offline and routing limitations
 
