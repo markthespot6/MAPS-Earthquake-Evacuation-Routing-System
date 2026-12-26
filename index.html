@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuakeRoute | Evacuation System</title>
+    <title>QuakeRoute | Evacuation System (Sistema ng Paglikas)</title>
     <meta name="theme-color" content="#10243a">
     <link rel="manifest" href="manifest.webmanifest">
 
@@ -17,9 +17,9 @@
 
 <header class="navbar">
     <div class="logo">QuakeRoute</div>
-    <span>Earthquake Evacuation System</span>
-    <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-        Dark mode
+    <span>Earthquake Evacuation System (Sistema ng Paglikas sa Lindol)</span>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode (lumipat sa dark mode)" aria-pressed="false">
+        Dark mode (Madilim)
     </button>
 </header>
 
@@ -28,51 +28,51 @@
     <p id="connectionStatus" class="connection-status" role="status" aria-live="polite"></p>
 
     <section class="hero">
-        <h1>Find Your Evacuation Route</h1>
+        <h1>Find Your Evacuation Route (Humanap ng Ruta ng Paglikas)</h1>
         <p>Use your live location or select a landmark to find a route
-        to an evacuation center.</p>
+        to an evacuation center. (Gamitin ang kasalukuyan mong lokasyon o pumili ng palatandaan para humanap ng ruta papunta sa evacuation center.)</p>
     </section>
 
     <section class="dashboard">
 
         <div class="controls">
-            <h2>Route Planner</h2>
+            <h2>Route Planner (Tagaplano ng Ruta)</h2>
 
-            <label for="useLocation">Starting Location</label>
+            <label for="useLocation">Starting Location (Panimulang Lokasyon)</label>
             <button id="useLocation" class="location-button" type="button">
-                Use My Live Location
+                Use My Live Location (Gamitin ang Kasalukuyan Kong Lokasyon)
             </button>
             <p id="locationStatus" class="location-status" role="status" aria-live="polite">
-                Your browser will ask permission. Your coordinates go to the routing service only when you find a route.
+                Your browser will ask permission. Your coordinates are sent to the routing service only when you find a route. (Hihingi ng pahintulot ang browser mo. Ipapadala lang ang coordinates mo sa serbisyo ng ruta kapag naghanap ka ng ruta.)
             </p>
 
-            <label for="landmark">Or Select a Landmark</label>
+            <label for="landmark">Or Select a Landmark (O Pumili ng Palatandaan)</label>
             <select id="landmark">
-                <option value="">Choose a landmark</option>
+                <option value="">Choose a landmark (Pumili ng palatandaan)</option>
             </select>
 
-            <label for="center">Evacuation Center</label>
+            <label for="center">Evacuation Center (Sentro ng Paglikas)</label>
             <select id="center"></select>
 
             <label class="toggle">
                 <input type="checkbox" id="hazardMode" checked>
-                Enable Hazard-Aware Routing (Gamitin ang Hazard-Aware Routing)
+                Enable Hazard-Aware Routing (Iwasan ang mga mapanganib na ruta)
             </label>
 
             <button id="findRoute" disabled>
-                Find Evacuation Route (Humanap ng ligtas na daan)
+                Find Evacuation Route (Humanap ng ruta ng paglikas)
             </button>
 
             <button id="resetRoute" class="reset">
-                Reset (Ulitin)
+                Reset (I-reset)
             </button>
 
             <div id="result" class="result">
-                Use live location or select a landmark to get started.
+                Use live location or select a landmark to get started. (Gamitin ang kasalukuyang lokasyon o pumili ng palatandaan para magsimula.)
             </div>
 
             <div id="routeInfo" hidden>
-                <h3>Route Information</h3>
+                <h3>Route Information (Impormasyon ng Ruta)</h3>
                 <p id="distance"></p>
                 <p id="routePath"></p>
             </div>
@@ -81,7 +81,7 @@
         <div class="map-container">
             <div id="map"></div>
             <p class="map-note">
-                Offline use saves the app and route data on this device. The street map background still needs internet.
+                Offline use saves the app and route data on this device. The street map background still needs internet. (Nase-save sa device na ito ang app at datos ng ruta para magamit offline. Kailangan pa rin ng internet para makita ang mapa ng mga kalsada.)
             </p>
         </div>
 

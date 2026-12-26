@@ -48,10 +48,14 @@ function applyTheme(theme, persist = false) {
     const isDark = theme === "dark";
 
     document.body.dataset.theme = isDark ? "dark" : "light";
-    themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+    themeToggle.textContent = isDark
+        ? "Light mode (Maliwanag)"
+        : "Dark mode (Madilim)";
     themeToggle.setAttribute(
         "aria-label",
-        `Switch to ${isDark ? "light" : "dark"} mode`
+        isDark
+            ? "Switch to light mode (lumipat sa light mode)"
+            : "Switch to dark mode (lumipat sa dark mode)"
     );
     themeToggle.setAttribute("aria-pressed", String(isDark));
 
@@ -142,13 +146,13 @@ function populateSelect(select, items, placeholder) {
 populateSelect(
     landmarkSelect,
     LANDMARKS,
-    "Choose a landmark"
+    "Choose a landmark (Pumili ng palatandaan)"
 );
 
 populateSelect(
     centerSelect,
     CENTERS,
-    "Choose an evacuation center"
+    "Choose an evacuation center (Pumili ng sentro ng paglikas)"
 );
 
 // ==========================================
@@ -185,8 +189,8 @@ function drawMarkers() {
             .bindPopup(
                 `<strong>${item.name}</strong><br>
                 ${item.verified
-                    ? "Location verified"
-                    : "Provisional location - verify"}`
+                    ? "Location verified (Na-verify ang lokasyon)"
+                    : "Provisional location - verify (Pansamantalang lokasyon - kailangang beripikahin)"}`
             )
             .addTo(markerLayer);
 
@@ -204,8 +208,8 @@ function drawMarkers() {
             .bindPopup(
                 `<strong>${item.name}</strong><br>
                 ${item.verified
-                    ? "Designation verified"
-                    : "Not confirmed as an official evacuation center"}`
+                    ? "Designation verified (Na-verify ang pagkatalaga)"
+                    : "Not confirmed as an official evacuation center (Hindi kumpirmadong opisyal na sentro ng paglikas)"}`
             )
             .addTo(markerLayer);
 
@@ -232,7 +236,8 @@ landmarkSelect.addEventListener(
     function () {
         if (landmarkSelect.value && liveLocation) {
             stopLiveLocation();
-            locationStatus.textContent = "Live location stopped. Using the selected landmark.";
+            locationStatus.textContent =
+                "Live location stopped. Using the selected landmark. (Itinigil ang live location. Gagamitin ang napiling palatandaan.)";
         }
         updateButtonState();
     }
@@ -478,14 +483,14 @@ function calculateDistance(path) {
 async function fetchRoadGeometry(fromId, toId) {
 
     if (!navigator.onLine) {
-        throw new Error("Road geometry is unavailable offline.");
+        throw new Error("Road geometry is unavailable offline (Hindi available offline ang hugis ng kalsada).");
     }
 
     const from = getNode(fromId);
     const to = getNode(toId);
 
     if (!from || !to) {
-        throw new Error("Missing location coordinates.");
+        throw new Error("Missing location coordinates (Kulang ang coordinates ng lokasyon).");
     }
 
     const url =
@@ -496,7 +501,7 @@ async function fetchRoadGeometry(fromId, toId) {
     const response = await fetch(url);
 
     if (!response.ok) {
-        throw new Error("Road service unavailable.");
+        throw new Error("Road service unavailable (Hindi available ang serbisyo ng kalsada).");
     }
 
     const data = await response.json();
@@ -506,7 +511,7 @@ async function fetchRoadGeometry(fromId, toId) {
         !data.routes ||
         !data.routes[0]
     ) {
-        throw new Error("No road geometry available.");
+        throw new Error("No road geometry available (Walang available na datos ng hugis ng kalsada).");
     }
 
     return data.routes[0].geometry.coordinates.map(
@@ -599,7 +604,7 @@ findButton.addEventListener(
         routeInfo.hidden = true;
 
         resultElement.textContent =
-            "Calculating route...";
+            "Calculating route... (Kinakalkula ang ruta...)";
 
         try {
 
@@ -617,7 +622,7 @@ findButton.addEventListener(
             if (!result) {
 
                 resultElement.textContent =
-                    "No connected route found. Check your road network.";
+                    "No connected route found. Check your road network. (Walang konektadong ruta. Suriin ang datos ng mga kalsada.)";
 
                 return;
             }
@@ -656,25 +661,25 @@ findButton.addEventListener(
             });
 
             resultElement.textContent = !navigator.onLine
-                ? "Offline route calculated from the saved demo network. Route lines are approximate and the street map is unavailable offline."
+                ? "Offline route calculated from the saved demo network. Route lines are approximate and the street map is unavailable offline. (Kinuwenta offline gamit ang naka-save na demo network. Tantiya lamang ang mga guhit ng ruta at hindi available offline ang mapa ng kalsada.)"
                 : usedFallback
-                    ? "Route calculated. Some segments use straight-line fallback because road geometry was unavailable."
-                    : "Route calculated using available road geometry.";
+                    ? "Route calculated. Some segments use straight-line fallback because road geometry was unavailable. (Nakalkula ang ruta. May mga bahaging tuwid na linya dahil walang datos ng hugis ng kalsada.)"
+                    : "Route calculated using available road geometry. (Nakalkula ang ruta gamit ang available na datos ng mga kalsada.)";
 
             if (liveLocation) {
                 const networkEntry = getNode(result.path[1]);
                 resultElement.textContent =
-                    `Using your live location. The route joins the mapped network near ${networkEntry.name}; the initial connection is approximate. ` +
+                    `Using your live location. The route joins the mapped network near ${networkEntry.name}; the initial connection is approximate. (Gamit ang live location mo. Sumasama ang ruta sa nakamapang network malapit sa ${networkEntry.name}; tantiya lamang ang unang koneksyon.) ` +
                     resultElement.textContent;
             }
 
             distanceElement.textContent =
                 liveLocation
-                    ? `Approximate route distance: ${Math.round(distance).toLocaleString()} meters`
-                    : `Configured network distance: ${distance.toLocaleString()} meters`;
+                    ? `Approximate route distance: ${Math.round(distance).toLocaleString()} meters (Tinatayang distansya ng ruta: ${Math.round(distance).toLocaleString()} metro)`
+                    : `Configured network distance: ${distance.toLocaleString()} meters (Distansya sa nakatalang network: ${distance.toLocaleString()} metro)`;
 
             routePathElement.textContent =
-                `Route: ${names.join(" → ")}`;
+                `Route (Ruta): ${names.join(" → ")}`;
 
             routeInfo.hidden = false;
 
@@ -686,7 +691,7 @@ findButton.addEventListener(
             ) {
 
                 resultElement.textContent +=
-                    " WARNING: This destination is not confirmed as an officially designated evacuation center.";
+                    " WARNING (BABALA): This destination is not confirmed as an officially designated evacuation center. (Hindi kumpirmadong opisyal na sentro ng paglikas ang destinasyong ito.)";
 
             }
 
@@ -695,7 +700,7 @@ findButton.addEventListener(
             console.error(error);
 
             resultElement.textContent =
-                "Unable to calculate the route. Check your internet connection.";
+                "Unable to calculate the route. Check your internet connection. (Hindi makalkula ang ruta. Suriin ang koneksyon mo sa internet.)";
 
         } finally {
 
@@ -718,12 +723,14 @@ function stopLiveLocation() {
 
     liveLocation = null;
     locationLayer.clearLayers();
-    locationButton.textContent = "Use My Live Location";
+    locationButton.textContent =
+        "Use My Live Location (Gamitin ang Kasalukuyan Kong Lokasyon)";
 
     if (!routeInfo.hidden) {
         routeLayer.clearLayers();
         routeInfo.hidden = true;
-        resultElement.textContent = "Location source changed. Find the route again.";
+        resultElement.textContent =
+            "Location source changed. Find the route again. (Nagbago ang pinanggalingang lokasyon. Hanapin muli ang ruta.)";
     }
 
     updateButtonState();
@@ -731,19 +738,19 @@ function stopLiveLocation() {
 
 function showLocationError(error) {
     const messages = {
-        1: "Location permission was denied. Allow access in your browser settings or choose a landmark.",
-        2: "Your location is unavailable. Check your device's location settings or choose a landmark.",
-        3: "Getting your location timed out. Try again or choose a landmark."
+        1: "Location permission was denied. Allow access in your browser settings or choose a landmark. (Hindi pinayagan ang paggamit ng lokasyon. Payagan ito sa settings ng browser o pumili ng palatandaan.)",
+        2: "Your location is unavailable. Check your device's location settings or choose a landmark. (Hindi makuha ang lokasyon mo. Suriin ang location settings ng device o pumili ng palatandaan.)",
+        3: "Getting your location timed out. Try again or choose a landmark. (Naubusan ng oras sa pagkuha ng lokasyon. Subukan muli o pumili ng palatandaan.)"
     };
 
     locationStatus.textContent = messages[error.code] ||
-        "Unable to get your location. Choose a landmark instead.";
+        "Unable to get your location. Choose a landmark instead. (Hindi makuha ang lokasyon mo. Pumili na lang ng palatandaan.)";
 }
 
 function updateLiveLocation(position) {
     liveLocation = {
         id: CURRENT_LOCATION_ID,
-        name: "Your live location",
+        name: "Your live location (Kasalukuyan mong lokasyon)",
         lat: position.coords.latitude,
         lng: position.coords.longitude,
         accuracy: position.coords.accuracy
@@ -752,7 +759,7 @@ function updateLiveLocation(position) {
     locationLayer.clearLayers();
 
     L.marker([liveLocation.lat, liveLocation.lng])
-        .bindPopup("Your live location")
+        .bindPopup("Your live location (Kasalukuyan mong lokasyon)")
         .addTo(locationLayer);
 
     L.circle([liveLocation.lat, liveLocation.lng], {
@@ -764,14 +771,14 @@ function updateLiveLocation(position) {
     }).addTo(locationLayer);
 
     locationStatus.textContent =
-        `Live location active (accuracy about ${Math.round(liveLocation.accuracy)} m).`;
+        `Live location active (accuracy about ${Math.round(liveLocation.accuracy)} m). (Aktibo ang live location; tinatayang katumpakan: ${Math.round(liveLocation.accuracy)} metro.)`;
     map.setView([liveLocation.lat, liveLocation.lng], 17);
 
     if (!routeInfo.hidden) {
         routeLayer.clearLayers();
         routeInfo.hidden = true;
         resultElement.textContent =
-            "Your location changed. Find the route again to use your latest position.";
+            "Your location changed. Find the route again to use your latest position. (Nagbago ang lokasyon mo. Hanapin muli ang ruta para gamitin ang pinakabagong posisyon.)";
     }
 
     updateButtonState();
@@ -780,26 +787,29 @@ function updateLiveLocation(position) {
 locationButton.addEventListener("click", function () {
     if (locationWatchId !== null) {
         stopLiveLocation();
-        locationStatus.textContent = "Live location stopped. Choose a landmark or enable live location again.";
+        locationStatus.textContent =
+            "Live location stopped. Choose a landmark or enable live location again. (Itinigil ang live location. Pumili ng palatandaan o gamitin muli ang live location.)";
         return;
     }
 
     if (!navigator.geolocation) {
         locationStatus.textContent =
-            "This browser does not support location access. Choose a landmark instead.";
+            "This browser does not support location access. Choose a landmark instead. (Hindi kayang gamitin ng browser na ito ang lokasyon. Pumili na lang ng palatandaan.)";
         return;
     }
 
     if (!window.isSecureContext) {
         locationStatus.textContent =
-            "Location access requires HTTPS (or localhost). Open this site securely or choose a landmark.";
+            "Location access requires HTTPS (or localhost). Open this site securely or choose a landmark. (Kailangan ng HTTPS o localhost para magamit ang lokasyon. Buksan ang secure na site o pumili ng palatandaan.)";
         return;
     }
 
     landmarkSelect.value = "";
     updateButtonState();
-    locationStatus.textContent = "Waiting for location permission and GPS...";
-    locationButton.textContent = "Stop Live Location";
+    locationStatus.textContent =
+        "Waiting for location permission and GPS... (Naghihintay ng pahintulot at GPS...)";
+    locationButton.textContent =
+        "Stop Live Location (Itigil ang Live Location)";
 
     locationWatchId = navigator.geolocation.watchPosition(
         updateLiveLocation,
@@ -832,7 +842,7 @@ resetButton.addEventListener(
         routeInfo.hidden = true;
 
         resultElement.textContent =
-            "Use live location or select a landmark to get started.";
+            "Use live location or select a landmark to get started. (Gamitin ang kasalukuyang lokasyon o pumili ng palatandaan para magsimula.)";
 
         map.setView(
             [SCHOOL.lat, SCHOOL.lng],
@@ -850,8 +860,8 @@ updateButtonState();
 
 function updateConnectionStatus() {
     connectionStatus.textContent = navigator.onLine
-        ? "Online. Open this app once while connected to save it for offline use."
-        : "Offline. GPS and local route calculation are available from saved demo data; the street map needs internet.";
+        ? "Online. Open this app once while connected to save it for offline use. (May internet. Buksan ang app habang nakakonekta para ma-save at magamit offline.)"
+        : "Offline. GPS and local route calculation are available from saved demo data; the street map needs internet. (Walang internet. Magagamit ang GPS at pagkalkula ng ruta mula sa naka-save na demo data; kailangan ng internet para sa mapa ng kalsada.)";
     connectionStatus.classList.toggle("offline", !navigator.onLine);
 }
 
@@ -872,7 +882,7 @@ if (
         .catch(error => {
             console.error("Unable to save QuakeRoute for offline use.", error);
             connectionStatus.textContent =
-                "Offline app setup failed. Check your connection and reload this page.";
+                "Offline app setup failed. Check your connection and reload this page. (Hindi naihanda ang offline app. Suriin ang koneksyon at i-reload ang pahinang ito.)";
             connectionStatus.classList.add("offline");
         });
 }

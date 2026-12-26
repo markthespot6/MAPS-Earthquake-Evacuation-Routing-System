@@ -30,7 +30,7 @@ const LANDMARKS = [
     },
     {
         id: "canteen",
-        name: "Landmark 3 - Verify Location",
+        name: "Landmark 3 - Verify Location (Suriin ang lokasyon)",
         lat: 14.769050,
         lng: 121.076350,
         verified: false
@@ -58,28 +58,28 @@ const LANDMARKS = [
     },
     {
         id: "landmark7",
-        name: "Landmark 7 - Add Coordinates",
+        name: "Landmark 7 - Add Coordinates (Idagdag ang coordinates)",
         lat: null,
         lng: null,
         verified: false
     },
     {
         id: "landmark8",
-        name: "Landmark 8 - Add Coordinates",
+        name: "Landmark 8 - Add Coordinates (Idagdag ang coordinates)",
         lat: null,
         lng: null,
         verified: false
     },
     {
         id: "landmark9",
-        name: "Landmark 9 - Add Coordinates",
+        name: "Landmark 9 - Add Coordinates (Idagdag ang coordinates)",
         lat: null,
         lng: null,
         verified: false
     },
     {
         id: "landmark10",
-        name: "Landmark 10 - Add Coordinates",
+        name: "Landmark 10 - Add Coordinates (Idagdag ang coordinates)",
         lat: null,
         lng: null,
         verified: false
@@ -96,7 +96,7 @@ const LANDMARKS = [
 const CENTERS = [
     {
         id: "center",
-        name: "Malaria Court - Verify Designation",
+        name: "Malaria Court - Verify Designation (Suriin kung opisyal na sentro ng paglikas)",
         lat: 14.769680,
         lng: 121.079340,
         verified: false
@@ -117,28 +117,28 @@ const CENTERS = [
     },
     {
         id: "center4",
-        name: "Evacuation Center 4",
+        name: "Evacuation Center 4 (Sentro ng Paglikas 4)",
         lat: null,
         lng: null,
         verified: false
     },
     {
         id: "center5",
-        name: "Evacuation Center 5",
+        name: "Evacuation Center 5 (Sentro ng Paglikas 5)",
         lat: null,
         lng: null,
         verified: false
     },
     {
         id: "center6",
-        name: "Evacuation Center 6",
+        name: "Evacuation Center 6 (Sentro ng Paglikas 6)",
         lat: null,
         lng: null,
         verified: false
     },
     {
         id: "center7",
-        name: "Evacuation Center 7",
+        name: "Evacuation Center 7 (Sentro ng Paglikas 7)",
         lat: null,
         lng: null,
         verified: false
