@@ -632,7 +632,7 @@ async function drawRoadFollowingRoute(path) {
 
     L.polyline(fullGeometry, {
         color: "#2367d1",
-        weight: 6,
+        weight: 4,
         opacity: 0.9
     }).addTo(routeLayer);
 
@@ -642,9 +642,9 @@ async function drawRoadFollowingRoute(path) {
         color: "#ffffff",
         fillColor: "#16834a",
         fillOpacity: 1,
-        weight: 3
+        weight: 2
     })
-        .bindTooltip("START / SIMULA", {
+        .bindTooltip("YOU ARE HERE", {
             permanent: true,
             direction: "top"
         })
