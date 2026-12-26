@@ -9,7 +9,6 @@ on:
       - "style.css"
       - "script.js"
       - "data.js"
-      - "maps-config.js"
       - ".github/workflows/android-build.yml"
   workflow_dispatch:
 
