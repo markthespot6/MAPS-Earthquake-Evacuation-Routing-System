@@ -177,6 +177,19 @@ button.reset {
     line-height: 1.5;
 }
 
+.site-footer {
+    display: flex;
+    justify-content: center;
+    padding: 28px 20px;
+    border-top: 1px solid #dce3ea;
+}
+
+.school-logo {
+    display: block;
+    width: min(100%, 760px);
+    height: auto;
+}
+
 body[data-theme="dark"] {
     background: #111a24;
     color: #e5edf5;
@@ -200,6 +213,10 @@ body[data-theme="dark"] .controls,
 body[data-theme="dark"] .map-container {
     background: #1b2836;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+body[data-theme="dark"] .site-footer {
+    border-top-color: #344457;
 }
 
 body[data-theme="dark"] select {

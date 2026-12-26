@@ -1,4 +1,4 @@
-const CACHE_NAME = "quakeroute-shell-v7";
+const CACHE_NAME = "quakeroute-shell-v8";
 const APP_ROOT = new URL("./", self.registration.scope);
 const APP_FILES = [
     "index.html",
@@ -6,7 +6,8 @@ const APP_FILES = [
     "data.js",
     "script.js",
     "manifest.webmanifest",
-    "offline-icon.svg"
+    "offline-icon.svg",
+    "assets/mlqhs-logo.png"
 ];
 const LEAFLET_URL = "https://unpkg.com/leaflet@1.9.4/dist/";
 const LEAFLET_FILES = [
