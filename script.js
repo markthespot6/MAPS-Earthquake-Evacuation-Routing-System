@@ -23,9 +23,7 @@ const markerLayer = L.layerGroup().addTo(map);
 // HTML ELEMENTS
 
 const landmarkSelect = document.getElementById("landmark");
-const centerSelect = document.getElementById("center");
 
-const findButton = document.getElementById("findRoute");
 const resetButton = document.getElementById("resetRoute");
 const locationButton = document.getElementById("useLocation");
 const themeToggle = document.getElementById("themeToggle");
@@ -33,6 +31,7 @@ const themeToggle = document.getElementById("themeToggle");
 const resultElement = document.getElementById("result");
 const routeInfo = document.getElementById("routeInfo");
 const locationStatus = document.getElementById("locationStatus");
+const centerStatus = document.getElementById("centerStatus");
 const connectionStatus = document.getElementById("connectionStatus");
 
 const distanceElement = document.getElementById("distance");
@@ -42,6 +41,7 @@ const locationLayer = L.layerGroup().addTo(map);
 let liveLocation = null;
 let locationWatchId = null;
 let liveLocationRouteTimer = null;
+let selectedCenterId = null;
 
 const CURRENT_LOCATION_ID = "current-location";
 
@@ -150,12 +150,6 @@ populateSelect(
     "Choose a landmark (Pumili ng palatandaan)"
 );
 
-populateSelect(
-    centerSelect,
-    CENTERS,
-    "Choose an evacuation center (Pumili ng sentro ng paglikas)"
-);
-
 // ==========================================
 // MAP MARKERS
 // ==========================================
@@ -226,15 +220,6 @@ drawMarkers();
 // BUTTON VALIDATION
 // ==========================================
 
-function updateButtonState() {
-
-    findButton.disabled = !(
-        (liveLocation || landmarkSelect.value) &&
-        centerSelect.value
-    );
-
-}
-
 landmarkSelect.addEventListener(
     "change",
     function () {
@@ -243,14 +228,8 @@ landmarkSelect.addEventListener(
             locationStatus.textContent =
                 "Live location stopped. Using the selected landmark. (Itinigil ang live location. Gagamitin ang napiling palatandaan.)";
         }
-        updateButtonState();
         selectNearestCenterAndRoute();
     }
-);
-
-centerSelect.addEventListener(
-    "change",
-    updateButtonState
 );
 
 // ==========================================
@@ -642,13 +621,11 @@ async function calculateRoute() {
         const start = liveLocation
             ? CURRENT_LOCATION_ID
             : landmarkSelect.value;
-        const end = centerSelect.value;
+        const end = selectedCenterId;
 
         if (!start || !end) {
             return false;
         }
-
-        findButton.disabled = true;
 
         routeLayer.clearLayers();
 
@@ -777,32 +754,28 @@ async function calculateRoute() {
 
             return false;
 
-        } finally {
-
-            updateButtonState();
-
         }
 
         return true;
 }
 
-findButton.addEventListener("click", calculateRoute);
-
 function findNearestCenter(start) {
-    const hazardAware =
-        document.getElementById("hazardMode").checked;
-    const graph = buildGraph(hazardAware);
+    const startNode = getNode(start);
+    if (!startNode || !hasCoordinates(startNode)) {
+        return null;
+    }
+
     let nearest = null;
-    let nearestCost = Infinity;
+    let nearestDistance = Infinity;
 
     CENTERS
         .filter(hasCoordinates)
         .forEach(center => {
-            const result = dijkstra(graph, start, center.id);
+            const distance = distanceBetween(startNode, center);
 
-            if (result && result.cost < nearestCost) {
+            if (distance < nearestDistance) {
                 nearest = center;
-                nearestCost = result.cost;
+                nearestDistance = distance;
             }
         });
 
@@ -815,23 +788,32 @@ async function selectNearestCenterAndRoute() {
         : landmarkSelect.value;
 
     if (!start) {
-        centerSelect.value = "";
-        updateButtonState();
+        selectedCenterId = null;
+        routeLayer.clearLayers();
+        routeInfo.hidden = true;
+        resultElement.textContent =
+            "Use live location or select a landmark to get started. (Gamitin ang kasalukuyang lokasyon o pumili ng palatandaan para magsimula.)";
+        centerStatus.textContent =
+            "The nearest evacuation center will be selected automatically. (Awtomatikong pipiliin ang pinakamalapit na sentro ng paglikas.)";
         return;
     }
 
     const nearest = findNearestCenter(start);
 
     if (!nearest) {
-        centerSelect.value = "";
+        selectedCenterId = null;
+        centerStatus.textContent =
+            "No evacuation center is available. (Walang available na sentro ng paglikas.)";
         resultElement.textContent =
-            "No evacuation center is reachable from this location. (Walang reachable na sentro ng paglikas mula sa lokasyong ito.)";
-        updateButtonState();
+            "No evacuation center could be selected for this location. (Walang mapiling sentro ng paglikas para sa lokasyong ito.)";
+        routeLayer.clearLayers();
+        routeInfo.hidden = true;
         return;
     }
 
-    centerSelect.value = nearest.id;
-    updateButtonState();
+    selectedCenterId = nearest.id;
+    centerStatus.textContent =
+        `Nearest evacuation center: ${nearest.name} (Pinakamalapit na sentro ng paglikas: ${nearest.name})`;
     await calculateRoute();
 }
 
@@ -851,7 +833,10 @@ function stopLiveLocation() {
     }
 
     liveLocation = null;
+    selectedCenterId = null;
     locationLayer.clearLayers();
+    centerStatus.textContent =
+        "The nearest evacuation center will be selected automatically. (Awtomatikong pipiliin ang pinakamalapit na sentro ng paglikas.)";
     locationButton.textContent =
         "Use My Live Location (Gamitin ang Kasalukuyan Kong Lokasyon)";
 
@@ -862,7 +847,6 @@ function stopLiveLocation() {
             "Location source changed. Find the route again. (Nagbago ang pinanggalingang lokasyon. Hanapin muli ang ruta.)";
     }
 
-    updateButtonState();
 }
 
 function showLocationError(error) {
@@ -910,8 +894,6 @@ function updateLiveLocation(position) {
             "Your location changed. Find the route again to use your latest position. (Nagbago ang lokasyon mo. Hanapin muli ang ruta para gamitin ang pinakabagong posisyon.)";
     }
 
-    updateButtonState();
-
     if (liveLocationRouteTimer !== null) {
         clearTimeout(liveLocationRouteTimer);
     }
@@ -943,7 +925,7 @@ locationButton.addEventListener("click", function () {
     }
 
     landmarkSelect.value = "";
-    updateButtonState();
+    selectedCenterId = null;
     locationStatus.textContent =
         "Waiting for location permission and GPS... (Naghihintay ng pahintulot at GPS...)";
     locationButton.textContent =
@@ -972,12 +954,14 @@ resetButton.addEventListener(
     function () {
 
         landmarkSelect.value = "";
-        centerSelect.value = "";
         stopLiveLocation();
 
+        selectedCenterId = null;
         routeLayer.clearLayers();
 
         routeInfo.hidden = true;
+        centerStatus.textContent =
+            "The nearest evacuation center will be selected automatically. (Awtomatikong pipiliin ang pinakamalapit na sentro ng paglikas.)";
 
         resultElement.textContent =
             "Use live location or select a landmark to get started. (Gamitin ang kasalukuyang lokasyon o pumili ng palatandaan para magsimula.)";
@@ -987,14 +971,8 @@ resetButton.addEventListener(
             17
         );
 
-        updateButtonState();
-
     }
 );
-
-// INITIAL BUTTON STATE
-
-updateButtonState();
 
 function updateConnectionStatus() {
     connectionStatus.textContent = navigator.onLine
