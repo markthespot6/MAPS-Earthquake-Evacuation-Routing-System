@@ -636,6 +636,20 @@ async function drawRoadFollowingRoute(path) {
         opacity: 0.9
     }).addTo(routeLayer);
 
+    if (fullGeometry.length) {
+    L.circleMarker(fullGeometry[0], {
+        radius: 10,
+        color: "#ffffff",
+        fillColor: "#16834a",
+        fillOpacity: 1,
+        weight: 3
+    })
+        .bindTooltip("START / SIMULA", {
+            permanent: true,
+            direction: "top"
+        })
+        .addTo(routeLayer);
+}
     return usedFallback;
 }
 
