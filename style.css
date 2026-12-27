@@ -276,3 +276,35 @@ body[data-theme="dark"] .leaflet-control-attribution {
         margin-left: auto;
     }
 }
+
+.app-download {
+    margin-top: 18px;
+}
+
+.download-button {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 6px;
+    background: #2367d1;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.download-button:hover {
+    background: #1b53ac;
+}
+
+.download-button:focus-visible {
+    outline: 3px solid #17283b;
+    outline-offset: 3px;
+}
+
+.app-download p {
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+body[data-theme="dark"] .download-button:focus-visible {
+    outline-color: #e5edf5;
+}
