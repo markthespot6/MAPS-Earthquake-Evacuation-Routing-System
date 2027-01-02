@@ -213,9 +213,9 @@ const CENTERS = [
     },
     {
         id: "center4",
-        name: "Evacuation Center 4 (Sentro ng Paglikas 4)",
-        lat: null,
-        lng: null,
+        name: "NHA Homes Road",
+        lat: 14.77053,
+        lng: 121.077942,
         verified: false
     },
     {
