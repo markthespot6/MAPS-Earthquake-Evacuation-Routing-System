@@ -45,8 +45,8 @@ const LANDMARKS = [
     {
         id: "landmark5",
         name: "Alfamart Ascoville",
-        lat: 14.771962239375409,
-        lng: 121.07683772036026,
+        lat: 14.769655,
+        lng: 121.07691,
         verified: false
     },
     {
