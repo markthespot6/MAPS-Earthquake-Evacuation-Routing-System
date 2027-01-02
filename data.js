@@ -37,9 +37,9 @@ const LANDMARKS = [
     },
     {
         id: "gym",
-        name: "MLQHS ROAD",
-        lat: 14.768839,
-        lng: 121.077179,
+        name: "MLQHS ENTRANCE",
+        lat: 14.769276,
+        lng: 121.077282,
         verified: false
     },
     {
