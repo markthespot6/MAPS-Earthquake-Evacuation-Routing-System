@@ -30,7 +30,7 @@ const LANDMARKS = [
     },
     {
         id: "canteen",
-        name: "Landmark 3 - Verify Location (Suriin ang lokasyon)",
+        name: ".",
         lat: 14.769050,
         lng: 121.076350,
         verified: false
